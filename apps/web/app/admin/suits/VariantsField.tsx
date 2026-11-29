@@ -68,6 +68,9 @@ export function VariantsField({
                             <button type="button" className={styles.secondary} onClick={() => set(i, { sizes: STANDARD_SIZES.filter((s) => +s >= 40 && +s <= 56) })}>
                                 Sizes 40 to 56
                             </button>
+                            <button type="button" className={styles.secondary} onClick={() => set(i, { sizes: sortSizes([...new Set([...STANDARD_SIZES, ...r.sizes])]) })}>
+                                All sizes
+                            </button>
                             {rows.length > 1 && (
                                 <button type="button" className={styles.secondary} onClick={() => onChange(rows.filter((_, j) => j !== i))}>
                                     Remove colour

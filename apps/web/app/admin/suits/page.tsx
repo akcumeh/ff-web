@@ -16,7 +16,10 @@ export default async function AdminSuitsPage() {
     return (
         <main id="main" className={styles.page}>
             <AdminNav />
-            <h1 className={styles.title}>Suits</h1>
+            <div className={styles.titleRow}>
+                <h1 className={styles.title}>Suits</h1>
+                <Link href="/admin/suits/new" className={styles.primary}>Add a suit</Link>
+            </div>
 
             {result.kind === "offline" && <p className={styles.lead}>The site is having a problem right now. Please wait a few minutes and refresh the page.</p>}
             {result.kind === "error" && <p className={styles.lead}>{result.message}</p>}
