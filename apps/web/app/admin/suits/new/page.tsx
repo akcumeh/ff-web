@@ -15,7 +15,7 @@ export default async function NewSuitPage() {
         <main id="main" className={styles.page}>
             <AdminNav />
             <h1 className={styles.title}>New suit</h1>
-            <p className={styles.lead}>It is saved as a draft. Nothing shows on the site until you publish it.</p>
+            <p className={styles.lead}>Saved as a draft until you publish it.</p>
             {batches.kind === "ok" ? (
                 <NewSuitForm batches={batches.data.items} />
             ) : (

@@ -102,27 +102,32 @@
     right: 0;
     bottom: 0;
     z-index: 50;
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: var(--space-1) var(--space-3);
     max-height: 33vh;
     overflow-y: auto;
-    padding: var(--space-2) max(16px, min(var(--space-5), 5vw));
+    padding: 12px max(16px, min(var(--space-5), 5vw));
     background: var(--surface);
     color: var(--ink);
     border-top: 1px solid var(--line);
 }
 
 .consentText {
-    margin: 0 0 var(--space-2);
-    max-width: 72ch;
+    flex: 1 1 auto;
+    margin: 0;
     font: var(--body-sm);
 }
 
 .consentKeys {
     display: flex;
     gap: var(--space-2);
+    margin-left: auto;
 }
 
 .consentKey {
-    min-width: 140px;
+    min-width: 88px;
     min-height: 44px;
     padding: 0 24px;
     border: 1px solid var(--ink);
@@ -151,9 +156,8 @@
     display: flex;
     align-items: flex-start;
     gap: var(--space-1);
-    margin: 0 0 var(--space-2);
-    max-width: 72ch;
-    font: var(--body-md);
+    margin: 0;
+    font: var(--body-sm);
     cursor: pointer;
 }
 

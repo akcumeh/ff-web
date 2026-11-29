@@ -74,7 +74,7 @@ export function SiteAnalytics() {
     return (
         <section role="region" aria-label="Cookies" className={styles.consent}>
             <p className={styles.consentText}>
-                We use cookies to improve your experience and for our analytics.
+                We use cookies for our analytics.
             </p>
             <label className={styles.consentCheck}>
                 <input type="checkbox" checked={agree} onChange={(e) => setAgree(e.target.checked)} />
