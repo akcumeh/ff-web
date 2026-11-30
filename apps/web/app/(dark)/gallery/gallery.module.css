@@ -218,3 +218,49 @@
         animation: sheetIn 0.25s cubic-bezier(0.2, 0.7, 0.2, 1) both;
     }
 }
+
+.loading {
+    display: inline-flex;
+    align-items: center;
+}
+
+.dots {
+    display: inline-flex;
+    gap: 3px;
+    margin-right: 10px;
+}
+
+.dots i {
+    width: 5px;
+    height: 5px;
+    background: currentColor;
+    animation: dot 0.9s ease-in-out infinite;
+}
+
+.dots i:nth-child(2) {
+    animation-delay: 0.15s;
+}
+
+.dots i:nth-child(3) {
+    animation-delay: 0.3s;
+}
+
+@keyframes dot {
+    0%,
+    80%,
+    100% {
+        opacity: 0.25;
+    }
+    40% {
+        opacity: 1;
+    }
+}
+
+.results {
+    transition: opacity 0.2s ease;
+}
+
+.results[data-pending] {
+    opacity: 0.45;
+    pointer-events: none;
+}

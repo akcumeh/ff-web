@@ -56,7 +56,9 @@ export default async function GalleryPage({ searchParams }: { searchParams: Prom
     return (
         <div className={site.container}>
             <section className={styles.section} aria-labelledby="gallery-title">
-                <h1 id="gallery-title" className={styles.h1}>Our suits</h1>
+                <h1 id="gallery-title" className={styles.h1}>
+                    Our suits
+                </h1>
                 <p className={styles.body}>Swipe through our suits, or tap Grid to see them all at once.</p>
 
                 <GalleryFilters
@@ -67,32 +69,36 @@ export default async function GalleryPage({ searchParams }: { searchParams: Prom
                         { label: "Swipe", href: hrefWith(current, { view: undefined }), current: view === "carousel" },
                         { label: "Grid", href: hrefWith(current, { view: "grid" }), current: view === "grid" },
                     ]}
-                />
+                >
+                    {list === null && <p className={styles.notice}>The suits could not load just now. Please refresh the page.</p>}
+                    {list && list.items.length === 0 && <p className={styles.notice}>No suits here. Try another style or a longer time.</p>}
 
-                {list === null && <p className={styles.notice}>The suits could not load just now. Please refresh the page.</p>}
-                {list && list.items.length === 0 && <p className={styles.notice}>No suits here. Try another style or a longer time.</p>}
+                    {list && list.items.length > 0 && view === "carousel" && (
+                        <Carousel label="Suits. Use the left and right arrow keys to move">
+                            {list.items.map((s, i) => (
+                                <li key={s.id}>
+                                    <SuitCardLink suit={s} priority={i < 2} />
+                                </li>
+                            ))}
+                        </Carousel>
+                    )}
 
-                {list && list.items.length > 0 && view === "carousel" && (
-                    <Carousel label="Suits. Use the left and right arrow keys to move">
-                        {list.items.map((s, i) => (
-                            <li key={s.id}><SuitCardLink suit={s} priority={i < 2} /></li>
-                        ))}
-                    </Carousel>
-                )}
+                    {list && list.items.length > 0 && view === "grid" && (
+                        <SuitGrid>
+                            {list.items.map((s, i) => (
+                                <li key={s.id}>
+                                    <SuitCardLink suit={s} priority={i < 4} />
+                                </li>
+                            ))}
+                        </SuitGrid>
+                    )}
 
-                {list && list.items.length > 0 && view === "grid" && (
-                    <SuitGrid>
-                        {list.items.map((s, i) => (
-                            <li key={s.id}><SuitCardLink suit={s} priority={i < 4} /></li>
-                        ))}
-                    </SuitGrid>
-                )}
-
-                {list?.next_cursor && (
-                    <Link href={olderHref(hrefWith(current, {}), list.next_cursor)} className={styles.textLink}>
-                        Older designs
-                    </Link>
-                )}
+                    {list?.next_cursor && (
+                        <Link href={olderHref(hrefWith(current, {}), list.next_cursor)} className={styles.textLink}>
+                            Older designs
+                        </Link>
+                    )}
+                </GalleryFilters>
             </section>
         </div>
     );
