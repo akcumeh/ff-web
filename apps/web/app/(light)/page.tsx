@@ -5,10 +5,10 @@ import { JsonLd, storeJsonLd } from "@/lib/jsonld";
 import { siteUrl } from "@/lib/public-env";
 import { ContactButtons } from "@/components/site/ContactButtons";
 import { SuitCardLink } from "@/components/site/SuitCardLink";
+import { SuitGrid } from "@/components/site/SuitGrid";
 import { SuitImage } from "@/components/site/SuitImage";
 import site from "@/components/site/site.module.css";
 import styles from "@/components/site/pages.module.css";
-import cards from "@/components/site/suits.module.css";
 
 export const metadata = buildMetadata({
     title: "Frankie Suits",
@@ -55,11 +55,11 @@ export default async function HomePage() {
                 {latest === null && <p className={styles.notice}>The suits could not load just now. Please refresh the page.</p>}
                 {latest && latest.items.length === 0 && <p className={styles.notice}>New suits are coming soon.</p>}
                 {latest && latest.items.length > 0 && (
-                    <ul className={cards.grid}>
+                    <SuitGrid>
                         {latest.items.map((s) => (
                             <li key={s.id}><SuitCardLink suit={s} /></li>
                         ))}
-                    </ul>
+                    </SuitGrid>
                 )}
                 <Link href="/gallery" className={styles.textLink}>See all our suits</Link>
             </section>

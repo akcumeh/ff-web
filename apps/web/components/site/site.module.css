@@ -14,6 +14,8 @@
 }
 
 .header {
+    position: relative;
+    z-index: 30;
     border-bottom: 1px solid var(--line);
 }
 
@@ -49,6 +51,7 @@
     font: var(--ui);
     color: var(--ink);
     text-decoration: none;
+    transition: color 0.15s ease;
 }
 
 .nav a:hover,
@@ -56,8 +59,89 @@
     color: var(--accent-text);
 }
 
+.menuButton {
+    display: none;
+    align-items: center;
+    min-height: 44px;
+    padding: 0 var(--space-2);
+    border: 1px solid var(--ink);
+    border-radius: var(--radius-square);
+    background: transparent;
+    color: var(--ink);
+    font: var(--ui);
+    cursor: pointer;
+    transition: background-color 0.15s ease;
+}
+
+.menuButton[aria-expanded="true"] {
+    background: var(--hover);
+}
+
+@keyframes menuIn {
+    from {
+        opacity: 0;
+        transform: translateY(-8px);
+    }
+    to {
+        opacity: 1;
+        transform: none;
+    }
+}
+
+@media (max-width: 759px) {
+    .headerInner {
+        min-height: 72px;
+        flex-wrap: nowrap;
+    }
+
+    .wordmark {
+        font-size: 26px;
+    }
+
+    .menuButton {
+        display: inline-flex;
+    }
+
+    .nav .navList {
+        display: none;
+        position: absolute;
+        left: 0;
+        right: 0;
+        top: 100%;
+        flex-direction: column;
+        padding: var(--space-1) max(16px, min(var(--space-5), 5vw)) var(--space-2);
+        background: var(--ground);
+        border-bottom: 1px solid var(--line);
+    }
+
+    .nav .navList[data-open] {
+        display: flex;
+        animation: menuIn 0.2s ease both;
+    }
+
+    .nav .navList a {
+        width: 100%;
+        min-height: 52px;
+    }
+
+    .nav .navList li + li {
+        border-top: 1px solid var(--line);
+    }
+}
+
 .main {
     flex: 1;
+}
+
+.pageIn {
+    animation: pageIn 0.45s ease backwards;
+}
+
+@keyframes pageIn {
+    from {
+        opacity: 0;
+        transform: translateY(10px);
+    }
 }
 
 .footer {

@@ -5,10 +5,10 @@ import { getSuits } from "@/lib/catalogue";
 import { buildMetadata } from "@/lib/metadata";
 import { Carousel } from "@/components/site/Carousel";
 import { SuitCardLink } from "@/components/site/SuitCardLink";
+import { SuitGrid } from "@/components/site/SuitGrid";
 import site from "@/components/site/site.module.css";
 import styles from "@/components/site/pages.module.css";
-import cards from "@/components/site/suits.module.css";
-import gallery from "./gallery.module.css";
+import { GalleryFilters } from "./GalleryFilters";
 
 export const metadata: Metadata = buildMetadata({
     title: "Gallery",
@@ -48,42 +48,26 @@ export default async function GalleryPage({ searchParams }: { searchParams: Prom
     const view = raw.view === "grid" ? "grid" : "carousel";
     const current: Search = { style, months, view: view === "grid" ? "grid" : undefined };
 
+    const styleLabelNow = STYLES.find((s) => s.value === style)?.label ?? "All styles";
+    const rangeLabelNow = RANGES.find((r) => r.value === months)?.label ?? "Any time";
+
     const list = await getSuits({ style, months: months ? Number(months) : undefined, limit: 24, cursor: raw.cursor });
 
     return (
         <div className={site.container}>
             <section className={styles.section} aria-labelledby="gallery-title">
                 <h1 id="gallery-title" className={styles.h1}>Our suits</h1>
-                <p className={styles.body}>Swipe to see more, or tap Grid to see them all at once.</p>
+                <p className={styles.body}>Swipe through our suits, or tap Grid to see them all at once.</p>
 
-                <div className={gallery.filters}>
-                    <ul className={gallery.chips} aria-label="Style">
-                        {STYLES.map((s) => (
-                            <li key={s.label}>
-                                <Link href={hrefWith(current, { style: s.value })} className={gallery.chip} aria-current={style === s.value ? "true" : undefined}>
-                                    {s.label}
-                                </Link>
-                            </li>
-                        ))}
-                    </ul>
-                    <ul className={gallery.chips} aria-label="When">
-                        {RANGES.map((r) => (
-                            <li key={r.label}>
-                                <Link href={hrefWith(current, { months: r.value })} className={gallery.chip} aria-current={months === r.value ? "true" : undefined}>
-                                    {r.label}
-                                </Link>
-                            </li>
-                        ))}
-                    </ul>
-                    <ul className={gallery.chips} aria-label="View">
-                        <li>
-                            <Link href={hrefWith(current, { view: undefined })} className={gallery.chip} aria-current={view === "carousel" ? "true" : undefined}>One by one</Link>
-                        </li>
-                        <li>
-                            <Link href={hrefWith(current, { view: "grid" })} className={gallery.chip} aria-current={view === "grid" ? "true" : undefined}>Grid</Link>
-                        </li>
-                    </ul>
-                </div>
+                <GalleryFilters
+                    summary={`${styleLabelNow}, ${rangeLabelNow.toLowerCase()}`}
+                    styleOptions={STYLES.map((s) => ({ label: s.label, href: hrefWith(current, { style: s.value }), current: style === s.value }))}
+                    rangeOptions={RANGES.map((r) => ({ label: r.label, href: hrefWith(current, { months: r.value }), current: months === r.value }))}
+                    viewOptions={[
+                        { label: "Swipe", href: hrefWith(current, { view: undefined }), current: view === "carousel" },
+                        { label: "Grid", href: hrefWith(current, { view: "grid" }), current: view === "grid" },
+                    ]}
+                />
 
                 {list === null && <p className={styles.notice}>The suits could not load just now. Please refresh the page.</p>}
                 {list && list.items.length === 0 && <p className={styles.notice}>No suits here. Try another style or a longer time.</p>}
@@ -97,11 +81,11 @@ export default async function GalleryPage({ searchParams }: { searchParams: Prom
                 )}
 
                 {list && list.items.length > 0 && view === "grid" && (
-                    <ul className={cards.grid}>
+                    <SuitGrid>
                         {list.items.map((s, i) => (
                             <li key={s.id}><SuitCardLink suit={s} priority={i < 4} /></li>
                         ))}
-                    </ul>
+                    </SuitGrid>
                 )}
 
                 {list?.next_cursor && (

@@ -9,6 +9,7 @@ import { buildMetadata } from "@/lib/metadata";
 import { productJsonLd, JsonLd } from "@/lib/jsonld";
 import { SuitBuy } from "@/components/site/SuitBuy";
 import { SuitCardLink } from "@/components/site/SuitCardLink";
+import { SuitGrid } from "@/components/site/SuitGrid";
 import { SuitImage } from "@/components/site/SuitImage";
 import site from "@/components/site/site.module.css";
 import styles from "@/components/site/pages.module.css";
@@ -110,11 +111,11 @@ export default async function SuitPage({ params }: Params) {
             {suit.related.length > 0 && (
                 <section className={styles.section} aria-labelledby="related-title">
                     <h2 id="related-title" className={styles.h2}>More suits like this</h2>
-                    <ul className={cards.grid}>
+                    <SuitGrid>
                         {suit.related.map((s) => (
                             <li key={s.id}><SuitCardLink suit={s} /></li>
                         ))}
-                    </ul>
+                    </SuitGrid>
                 </section>
             )}
 

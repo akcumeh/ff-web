@@ -5,6 +5,15 @@
     text-decoration: none;
 }
 
+.photoFrame {
+    display: block;
+    overflow: hidden;
+    aspect-ratio: 3 / 4;
+    background-color: var(--surface);
+    background-size: cover;
+    background-position: center top;
+}
+
 .photo {
     display: block;
     width: 100%;
@@ -13,6 +22,15 @@
     object-fit: cover;
     object-position: top;
     background: var(--surface);
+    transition: opacity 0.4s ease, transform 0.35s ease;
+}
+
+.photo[data-loading] {
+    opacity: 0;
+}
+
+.card:hover .photo {
+    transform: scale(1.04);
 }
 
 .noPhoto {
@@ -81,6 +99,16 @@
     list-style: none;
 }
 
+.grid > li[data-reveal] {
+    transition: opacity 0.5s ease, transform 0.5s cubic-bezier(0.2, 0.7, 0.2, 1);
+    transition-delay: calc(var(--i, 0) * 70ms);
+}
+
+.grid > li[data-reveal="wait"] {
+    opacity: 0;
+    transform: translateY(24px);
+}
+
 @media (max-width: 560px) {
     .grid {
         grid-template-columns: repeat(2, minmax(0, 1fr));
@@ -93,46 +121,118 @@
     }
 }
 
+.stage {
+    --card-w: clamp(240px, 70vw, 340px);
+}
+
 .track {
-    display: grid;
-    grid-auto-flow: column;
-    grid-auto-columns: minmax(240px, 300px);
-    gap: var(--space-4);
+    display: flex;
+    gap: clamp(18px, 3vw, 36px);
     margin: 0;
-    padding: 0 0 var(--space-2);
+    padding: var(--space-3) calc((100% - var(--card-w)) / 2) var(--space-4);
     list-style: none;
     overflow-x: auto;
     scroll-snap-type: x mandatory;
     scroll-behavior: smooth;
+    scrollbar-width: none;
+    perspective: 1400px;
+    cursor: grab;
+    outline-offset: -3px;
+}
+
+.track::-webkit-scrollbar {
+    display: none;
+}
+
+.track[data-drag] {
+    scroll-snap-type: none;
+    scroll-behavior: auto;
+    cursor: grabbing;
+    user-select: none;
 }
 
 .track > li {
-    scroll-snap-align: start;
+    flex: 0 0 var(--card-w);
+    scroll-snap-align: center;
+    transform: rotateY(calc(var(--d, 0) * -16deg)) scale(calc(1 - var(--a, 0) * 0.08));
+    opacity: calc(1 - var(--a, 0) * 0.35);
+    transform-origin: center;
+    will-change: transform;
+    animation: deal 0.6s cubic-bezier(0.2, 0.7, 0.2, 1) backwards;
+    animation-delay: calc(var(--i, 0) * 55ms);
 }
 
-@media (prefers-reduced-motion: reduce) {
-    .track {
-        scroll-behavior: auto;
+.track img {
+    -webkit-user-drag: none;
+    user-select: none;
+}
+
+@keyframes deal {
+    from {
+        opacity: 0;
+        transform: translateX(80px) rotate(4deg);
     }
+}
+
+.rail {
+    display: flex;
+    align-items: center;
+    gap: var(--space-2);
 }
 
 .arrows {
     display: flex;
-    gap: var(--space-2);
-    margin-bottom: var(--space-3);
+    gap: var(--space-1);
 }
 
 .arrow {
-    min-width: 44px;
-    min-height: 44px;
-    border: 1px solid var(--ink);
+    display: grid;
+    place-items: center;
+    width: 48px;
+    height: 48px;
+    border: 1px solid var(--line);
     border-radius: var(--radius-square);
     background: transparent;
     color: var(--ink);
     font: var(--body-md);
     cursor: pointer;
+    transition: background-color 0.15s ease, color 0.15s ease, opacity 0.15s ease;
 }
 
-.arrow:hover {
-    background: var(--hover);
+.arrow:hover:not(:disabled) {
+    background: var(--ink);
+    color: var(--ground);
+}
+
+.arrow:disabled {
+    opacity: 0.35;
+    cursor: default;
+}
+
+.progress {
+    position: relative;
+    flex: 1;
+    height: 3px;
+    background: var(--line);
+}
+
+.progress span {
+    position: absolute;
+    inset: 0 auto 0 0;
+    background: var(--accent-text);
+    transition: width 0.25s ease;
+}
+
+.count {
+    min-width: 7ch;
+    margin: 0;
+    font: var(--ui-sm);
+    text-align: right;
+}
+
+@media (prefers-reduced-motion: reduce) {
+    .track > li {
+        transform: none;
+        opacity: 1;
+    }
 }

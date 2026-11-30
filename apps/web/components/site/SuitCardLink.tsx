@@ -8,7 +8,9 @@ export function SuitCardLink({ suit, priority = false }: { suit: SuitCard; prior
     return (
         <Link href={`/suits/${suit.slug}`} className={styles.card} data-track-view={suit.slug}>
             {suit.cover ? (
-                <SuitImage img={suit.cover} sizes="(max-width: 640px) 80vw, 300px" priority={priority} className={styles.photo} />
+                <span className={styles.photoFrame} style={suit.cover.blur ? { backgroundImage: `url(${suit.cover.blur})` } : undefined}>
+                    <SuitImage img={suit.cover} sizes="(max-width: 560px) 70vw, 340px" priority={priority} fade className={styles.photo} />
+                </span>
             ) : (
                 <div className={styles.noPhoto} aria-hidden="true" />
             )}
