@@ -2,6 +2,7 @@
 
 import { useActionState } from "react";
 import { verifyCode, type FormState } from "../actions";
+import { BusyButton } from "@/components/admin/BusyButton";
 import styles from "../../admin.module.css";
 
 export function CodeForm() {
@@ -34,9 +35,9 @@ export function CodeForm() {
 
             <p role="alert" aria-live="polite" className={styles.error}>{state.message ?? ""}</p>
 
-            <button type="submit" className={styles.primary} disabled={pending}>
-                {pending ? "Checking" : "Continue"}
-            </button>
+            <BusyButton type="submit" className={styles.primary} busy={pending} busyLabel="Checking">
+                Continue
+            </BusyButton>
         </form>
     );
 }

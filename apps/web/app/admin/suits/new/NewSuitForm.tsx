@@ -4,6 +4,9 @@ import { useRouter } from "next/navigation";
 import { useState, type FormEvent } from "react";
 import { IMAGE_TYPES, MAX_UPLOAD_BYTES, type AdminSuitDetail, type Batch, type UploadSignResponse } from "@ff/shared";
 import { adminCall } from "@/lib/admin-client";
+import { BusyButton } from "@/components/admin/BusyButton";
+import { useToast } from "@/components/admin/Toaster";
+import { useLeaveWarning } from "@/components/admin/useLeaveWarning";
 import { EMPTY_ANATOMY } from "@ff/shared";
 import { AnatomyField, anatomyForSave } from "../AnatomyField";
 import { VariantsField, draftsToInput, emptyDraft, type VariantDraft } from "../VariantsField";
@@ -11,6 +14,7 @@ import styles from "../../admin.module.css";
 
 export function NewSuitForm({ batches }: { batches: Batch[] }) {
     const router = useRouter();
+    const toast = useToast();
     const [batchId, setBatchId] = useState(batches[0]?.id ?? "new");
     const [batchLabel, setBatchLabel] = useState("");
     const [arrivedOn, setArrivedOn] = useState(new Date().toISOString().slice(0, 10));
@@ -22,8 +26,18 @@ export function NewSuitForm({ batches }: { batches: Batch[] }) {
     const [anatomy, setAnatomy] = useState(EMPTY_ANATOMY);
     const [files, setFiles] = useState<File[]>([]);
     const [fields, setFields] = useState<Record<string, string>>({});
-    const [status, setStatus] = useState("");
+    const [step, setStep] = useState("Saving");
     const [busy, setBusy] = useState(false);
+    const [done, setDone] = useState(false);
+
+    const started = files.length > 0 || price.trim() !== "" || description.trim() !== "" || batchLabel.trim() !== "" || variants.some((v) => v.sizes.length > 0 || v.colour.trim() !== "");
+    useLeaveWarning(started && !done);
+
+    const fail = (message: string, fieldErrors?: Record<string, string>) => {
+        if (fieldErrors) setFields(fieldErrors);
+        toast.show(message, "error");
+        requestAnimationFrame(() => document.querySelector<HTMLElement>("[aria-invalid='true']")?.focus());
+    };
 
     const pickStyle = (s: "london" | "turkey") => {
         if (title === "London style" || title === "Turkey style" || !title) setTitle(s === "london" ? "London style" : "Turkey style");
@@ -40,34 +54,32 @@ export function NewSuitForm({ batches }: { batches: Batch[] }) {
         const naira = Number(price.replace(/[,\s]/g, ""));
         if (!Number.isFinite(naira) || naira <= 0) local.price_kobo = "Enter the price in naira";
         if (Object.keys(local).length) {
-            setFields(local);
-            setStatus("Some fields need fixing.");
+            fail("Some fields need fixing.", local);
             return;
         }
 
         setBusy(true);
         try {
-            setStatus("Preparing the upload.");
+            setStep("Getting ready");
             const signed = await adminCall<UploadSignResponse>("POST", "/uploads/sign", {
                 files: files.map((f) => ({ name: f.name.slice(0, 200), content_type: f.type, size: f.size })),
             });
             if (!signed.ok) {
-                setFields(signed.fields);
-                setStatus(signed.message);
+                fail(signed.message, signed.fields);
                 return;
             }
 
             for (const [i, u] of signed.data.uploads.entries()) {
-                setStatus(`Uploading photo ${i + 1} of ${files.length}.`);
+                setStep(`Uploading photo ${i + 1} of ${files.length}`);
                 const file = files[i]!;
                 const put = await fetch(u.signed_url, { method: "PUT", headers: { "content-type": file.type, "x-upsert": "false" }, body: file }).catch(() => null);
                 if (!put?.ok) {
-                    setStatus(`Photo ${i + 1} did not upload. Check your connection and try again.`);
+                    fail(`Photo ${i + 1} did not upload. Check your connection and try again.`);
                     return;
                 }
             }
 
-            setStatus("Saving the suit.");
+            setStep("Saving the suit");
             const created = await adminCall<AdminSuitDetail>("POST", "/suits", {
                 batch: batchId === "new" ? { label: batchLabel, arrived_on: arrivedOn } : { id: batchId },
                 style,
@@ -79,11 +91,11 @@ export function NewSuitForm({ batches }: { batches: Batch[] }) {
                 images: signed.data.uploads.map((u) => ({ path: u.path })),
             });
             if (!created.ok) {
-                setFields(created.fields);
-                setStatus(created.message);
+                fail(created.message, created.fields);
                 return;
             }
-            setStatus(`Saved as ${created.data.ref}.`);
+            setDone(true);
+            toast.show(`Saved as a draft. Ref ${created.data.ref}.`);
             router.push(`/admin/suits/${created.data.id}`);
         } finally {
             setBusy(false);
@@ -167,10 +179,8 @@ export function NewSuitForm({ batches }: { batches: Batch[] }) {
                 )}
             </div>
 
-            <p role="status" aria-live="polite" className={styles.ok}>{status}</p>
-
             <div className={styles.actions}>
-                <button type="submit" className={styles.primary} disabled={busy}>{busy ? "Saving" : "Save as draft"}</button>
+                <BusyButton type="submit" className={styles.primary} busy={busy} busyLabel={step}>Save as draft</BusyButton>
             </div>
         </form>
     );

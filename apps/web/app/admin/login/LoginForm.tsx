@@ -2,6 +2,7 @@
 
 import { useActionState } from "react";
 import { signIn, type FormState } from "./actions";
+import { BusyButton } from "@/components/admin/BusyButton";
 import styles from "../admin.module.css";
 
 export function LoginForm() {
@@ -43,9 +44,9 @@ export function LoginForm() {
 
             <p role="alert" aria-live="polite" className={styles.error}>{state.message ?? ""}</p>
 
-            <button type="submit" className={styles.primary} disabled={pending}>
-                {pending ? "Signing in" : "Sign in"}
-            </button>
+            <BusyButton type="submit" className={styles.primary} busy={pending} busyLabel="Signing in">
+                Sign in
+            </BusyButton>
         </form>
     );
 }

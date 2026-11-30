@@ -4,22 +4,25 @@ import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useState } from "react";
 import { adminCall } from "@/lib/admin-client";
+import { BusyButton } from "@/components/admin/BusyButton";
+import { useToast } from "@/components/admin/Toaster";
 import styles from "../../admin.module.css";
 
 export type Post = { id: string; platform: "telegram" | "whatsapp_pack"; status: "pending" | "posted" | "failed"; error: string | null };
 
 export function ChannelStatus({ posts }: { posts: Post[] }) {
     const router = useRouter();
-    const [message, setMessage] = useState("");
+    const toast = useToast();
     const [busy, setBusy] = useState(false);
     if (posts.length === 0) return null;
 
     async function retry(id: string) {
         setBusy(true);
-        setMessage("Posting to Telegram again.");
         const res = await adminCall<Post>("POST", `/posts/${id}/retry`, {});
         setBusy(false);
-        setMessage(res.ok ? (res.data.status === "posted" ? "Posted to Telegram." : `Still failing: ${res.data.error ?? "unknown"}`) : res.message);
+        if (!res.ok) toast.show(res.message, "error");
+        else if (res.data.status === "posted") toast.show("Posted to Telegram.");
+        else toast.show(`Telegram still failed: ${res.data.error ?? "unknown"}`, "error");
         router.refresh();
     }
 
@@ -37,7 +40,7 @@ export function ChannelStatus({ posts }: { posts: Post[] }) {
                     {tg.status === "failed" && (
                         <>
                             <span className={styles.badge}>Telegram failed</span>
-                            <button type="button" className={styles.secondary} onClick={() => retry(tg.id)} disabled={busy}>Retry</button>
+                            <BusyButton type="button" className={styles.secondary} onClick={() => retry(tg.id)} busy={busy} busyLabel="Posting">Retry</BusyButton>
                             {tg.error && <span className={styles.hint}>{tg.error}</span>}
                         </>
                     )}
@@ -53,7 +56,6 @@ export function ChannelStatus({ posts }: { posts: Post[] }) {
                     )}
                 </div>
             )}
-            <p role="status" aria-live="polite" className={styles.ok}>{message}</p>
         </fieldset>
     );
 }

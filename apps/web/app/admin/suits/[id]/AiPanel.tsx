@@ -4,6 +4,8 @@ import { useRouter } from "next/navigation";
 import { useEffect, useRef, useState } from "react";
 import type { GenerationView } from "@ff/shared";
 import { adminCall } from "@/lib/admin-client";
+import { BusyButton } from "@/components/admin/BusyButton";
+import { useToast } from "@/components/admin/Toaster";
 import styles from "../../admin.module.css";
 
 const POLL_MS = 3000;
@@ -26,6 +28,7 @@ const PROBLEM_TEXT: Record<string, string> = {
 
 export function AiPanel({ suitId, hasOriginals }: { suitId: string; hasOriginals: boolean }) {
     const router = useRouter();
+    const toast = useToast();
     const [extra, setExtra] = useState("");
     const [message, setMessage] = useState("");
     const [running, setRunning] = useState(false);
@@ -41,6 +44,7 @@ export function AiPanel({ suitId, hasOriginals }: { suitId: string; hasOriginals
         if (!res.ok) {
             setRunning(false);
             setMessage(res.message);
+            toast.show(res.message, "error");
             return;
         }
         const v = res.data;
@@ -59,11 +63,14 @@ export function AiPanel({ suitId, hasOriginals }: { suitId: string; hasOriginals
         setProblems(v.problems);
         if (v.status === "succeeded") {
             setMessage(`${v.candidates.length} AI photo${v.candidates.length === 1 ? "" : "s"} ready. Compare them with your photo below and pick one, or try again.`);
+            toast.show("AI photos are ready.");
             router.refresh();
             return;
         }
         const key = v.status === "failed_safety" ? "failed_safety" : v.error ?? "";
-        setMessage(ERROR_TEXT[key] ?? "The AI run did not work. Try again, or publish with your own photo.");
+        const text = ERROR_TEXT[key] ?? "The AI run did not work. Try again, or publish with your own photo.";
+        setMessage(text);
+        toast.show(text, "error");
     }
 
     async function start() {
@@ -77,6 +84,7 @@ export function AiPanel({ suitId, hasOriginals }: { suitId: string; hasOriginals
         if (!res.ok) {
             setRunning(false);
             setMessage(res.message);
+            toast.show(res.message, "error");
             return;
         }
         void poll(res.data.generation_id, Date.now());
@@ -91,9 +99,9 @@ export function AiPanel({ suitId, hasOriginals }: { suitId: string; hasOriginals
                 <textarea id="ai-extra" className={styles.textarea} maxLength={500} value={extra} onChange={(e) => setExtra(e.target.value)} placeholder="For example: show the back of the jacket" />
             </div>
             <div className={styles.actions}>
-                <button type="button" className={styles.secondary} onClick={start} disabled={running || !hasOriginals}>
-                    {running ? "Working" : "Make AI photos"}
-                </button>
+                <BusyButton type="button" className={styles.secondary} onClick={start} busy={running} busyLabel="Making AI photos" disabled={!hasOriginals}>
+                    Make AI photos
+                </BusyButton>
             </div>
             <p role="status" aria-live="polite" className={styles.ok}>{message}</p>
             {problems.length > 0 && (

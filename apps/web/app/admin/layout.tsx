@@ -1,5 +1,6 @@
 import type { Metadata } from "next";
 import type { ReactNode } from "react";
+import { ToastProvider } from "@/components/admin/Toaster";
 
 export const metadata: Metadata = {
     title: "Admin | Frankie Suits",
@@ -7,5 +8,5 @@ export const metadata: Metadata = {
 };
 
 export default function AdminLayout({ children }: { children: ReactNode }) {
-    return children;
+    return <ToastProvider>{children}</ToastProvider>;
 }
